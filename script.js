@@ -67,7 +67,6 @@ function normalizeAllIntervals(source){
 }
 
 // ---- Firebase: fonte dati condivisa fra tutti i dispositivi ----
-// NB: databaseURL da completare non appena disponibile dalla console Firebase.
 const firebaseConfig = {
   apiKey: "AIzaSyAyQSVrMfEgws_yca7f8Lo_HTysszmhsqU",
   authDomain: "programmazione-lumiere.firebaseapp.com",
@@ -81,14 +80,18 @@ let fbRef = null;
 try{
   firebase.initializeApp(firebaseConfig);
   fbRef = firebase.database().ref('programmazione');
-}catch(e){ console.error('Firebase non disponibile, uso solo il salvataggio locale.', e); }
+}catch(e){ console.error('Firebase non disponibile, uso il salvataggio locale.', e); }
 
-let data = JSON.parse(JSON.stringify(DEFAULT_DATA)); // valore iniziale, sostituito appena Firebase risponde
+let data = JSON.parse(JSON.stringify(DEFAULT_DATA));
 let saveTimeout = null;
 
 function loadDataLocalFallback(){
-  const saved = localStorage.getItem('programmazione-data');
-  if(saved){ try{ return normalizeAllIntervals(JSON.parse(saved)); }catch(e){} }
+  try {
+    const saved = localStorage.getItem('programmazione-data');
+    if(saved) return normalizeAllIntervals(JSON.parse(saved));
+  } catch(e) {
+    console.error('Impossibile leggere i dati locali.', e);
+  }
   return normalizeAllIntervals(JSON.parse(JSON.stringify(DEFAULT_DATA)));
 }
 
@@ -99,7 +102,6 @@ async function initData(){
     if(snapshot.exists()){
       data = normalizeAllIntervals(snapshot.val());
     }else{
-      // Primo avvio in assoluto: nessun dato condiviso ancora presente, carichiamo quello di default
       data = loadDataLocalFallback();
       await fbRef.set(data);
     }
@@ -111,10 +113,12 @@ async function initData(){
 }
 
 function saveData(){
-  // Copia locale immediata come riserva se manca la connessione
-  localStorage.setItem('programmazione-data', JSON.stringify(data));
+  try {
+    localStorage.setItem('programmazione-data', JSON.stringify(data));
+  } catch(e) {
+    console.error('Errore nel salvataggio locale:', e);
+  }
   if(!fbRef) return;
-  // Raggruppiamo i salvataggi (es. mentre si digita) invece di scrivere ad ogni carattere
   clearTimeout(saveTimeout);
   saveTimeout = setTimeout(()=>{
     fbRef.set(data).catch(e=>console.error('Errore nel salvare su Firebase:', e));
@@ -664,10 +668,12 @@ function renderBannerSheet(){
         const sortedTimes = sortTimesChronologically(times).join(' - ');
         const dataInizio = (s.dataInizio||'').trim();
         const dataInizioTag = dataInizio ? ` <span class="prevendite-data">(${escHtml(dataInizio)})</span>` : '';
-        return `<div class="prevendite-mini-row">
-          ${badgeHTML}
-          <span class="prevendite-film">${escHtml(film)}${dataInizioTag}</span>
-          <span class="prevendite-times">${escHtml(sortedTimes)}</span>
+        // Stessa struttura delle righe di programmazione (titolo / orari / prezzo): stesso font e stessa grandezza
+        const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm({film:s.film, versione:(s.versione||'').trim()}, [PREVENDITA_ROOM])}</span></div>` : '';
+        return `<div class="zone-row${showPrezzo ? ' with-price' : ''}">
+          <div class="zf-cell"><span class="zf-title">${badgeHTML}${escHtml(film)}${dataInizioTag}</span></div>
+          <div class="zf-cell"><span class="zf-times">${escHtml(sortedTimes)}</span></div>
+          ${priceCell}
         </div>`;
       }).join('');
     }).join('');
@@ -802,10 +808,10 @@ function roomColorByName(name){
   return r ? r.color : '#888';
 }
 
-function pricesForFilm(entry){
+function pricesForFilm(entry, rooms){
   // Recupera intero/ridotto da tutte le proiezioni di quel film+versione, e se coincidono mostra un solo valore
   const interi = new Set(), ridotti = new Set();
-  ROOMS.forEach(room=>{
+  (rooms || ROOMS).forEach(room=>{
     (data[room.id]||[]).forEach(s=>{
       if(!s.film) return;
       const key = (s.film.trim().toLowerCase())+'|'+((s.versione||'').trim().toLowerCase());
@@ -817,9 +823,13 @@ function pricesForFilm(entry){
       }
     });
   });
-  const interoStr = interi.size ? Array.from(interi).join('/') : '-';
-  const ridottoPart = ridotti.size ? ` · Ridotto ${Array.from(ridotti).join('/')}` : '';
-  return `Intero ${interoStr}${ridottoPart}`;
+  // Stesso formato compatto di A4 e sfondo mobile: niente zero finale inutile ("9,50" -> "9,5")
+  const interoStr = interi.size ? Array.from(interi).map(formatPriceShort).join('/') : '-';
+  // Simbolo euro: usa icon-euro.png se presente nel repository, altrimenti ripiega sul carattere "€"
+  const euro = `<img src="icon-euro.png" class="zf-euro" alt="€" onerror="this.replaceWith(document.createTextNode('€'))">`;
+  const interoHTML = `${euro}${interoStr}`;
+  // Nel banner pubblico il ridotto non si mostra: solo il prezzo intero
+  return interoHTML;
 }
 
 function escHtml(str){
