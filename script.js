@@ -772,35 +772,32 @@ function bannerHeadline(){
 // il traboccamento orizzontale, quindi crescere è sicuro).
 function fitZone(id){
   const zone = document.getElementById(id);
-  if(!zone) return;
-  if(zone.clientHeight === 0) return; // pannello non visibile, salta
-  zone.style.setProperty('--zs', 1);
+  if(!zone || zone.clientHeight === 0 || zone.clientWidth === 0) return;
+
+  // Mantiene costanti gli spazi verticali: era la loro espansione automatica
+  // a poter spingere l'ultima riga oltre la cornice.
   zone.style.setProperty('--zg', 1);
-  let s = 1;
-  for(let i=0; i<12; i++){
-    const naturalH = zone.scrollHeight;
-    const availH = zone.clientHeight;
-    const naturalW = zone.scrollWidth;
-    const availW = zone.clientWidth;
-    const hRatio = availH / naturalH;
-    const wRatio = availW / naturalW;
-    const ratio = Math.min(hRatio, wRatio);
-    if(Math.abs(ratio - 1) < 0.03) break;
-    s = Math.max(0.35, Math.min(2.5, s * ratio * 0.97));
-    zone.style.setProperty('--zs', s);
+
+  // Cerca la dimensione più grande che entra realmente sia in larghezza
+  // sia in altezza nella zona utile del banner.
+  let low = 0.12;
+  let high = 2.5;
+  let best = low;
+
+  for(let i = 0; i < 24; i++){
+    const mid = (low + high) / 2;
+    zone.style.setProperty('--zs', mid);
+    const fits = zone.scrollHeight <= zone.clientHeight + 1 &&
+                 zone.scrollWidth <= zone.clientWidth + 1;
+    if(fits){
+      best = mid;
+      low = mid;
+    }else{
+      high = mid;
+    }
   }
-  // Fase 2: se una riga larga (es. tanti orari) ha impedito al testo di crescere
-  // abbastanza da riempire l'altezza, allarghiamo lo spazio TRA le righe (non il
-  // font) per non lasciare vuoto in fondo alla tessera.
-  let g = 1;
-  for(let i=0; i<20; i++){
-    const naturalH = zone.scrollHeight;
-    const availH = zone.clientHeight;
-    if(naturalH >= availH * 0.98) break;
-    const ratio = availH / naturalH;
-    g = Math.min(12, g * Math.min(ratio, 1.5));
-    zone.style.setProperty('--zg', g);
-  }
+
+  zone.style.setProperty('--zs', best);
 }
 
 
