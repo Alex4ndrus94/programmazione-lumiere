@@ -651,10 +651,12 @@ function renderBannerSheet(){
   function rowHTML(entry){
     const sortedTimes = sortTimesChronologically(entry.times).join(' - ');
     const versionTag = entry.versione ? ` (${escHtml(entry.versione)})` : '';
-    const salaTag = showSala ? ' | ' + Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)}">${escHtml(name)}</span>`).join(' / ') : '';
+    const roomsCell = showSala ? `<div class="zf-cell zf-room-cell">${Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)}">${escHtml(name)}</span>`).join('<span class="zf-room-separator">/</span>')}</div>` : '';
     const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm(entry)}</span></div>` : '';
-    return `<div class="zone-row${showPrezzo ? ' with-price' : ''}">
-      <div class="zf-cell"><span class="zf-title">${escHtml(entry.film)}${versionTag}${salaTag}</span></div>
+    const rowClass = `zone-row${showSala ? ' with-sala' : ''}${showPrezzo ? ' with-price' : ''}`;
+    return `<div class="${rowClass}">
+      ${roomsCell}
+      <div class="zf-cell"><span class="zf-title">${escHtml(entry.film)}${versionTag}</span></div>
       <div class="zf-cell"><span class="zf-times">${escHtml(sortedTimes)}</span></div>
       ${priceCell}
     </div>`;
@@ -687,7 +689,10 @@ function renderBannerSheet(){
         const dataInizioTag = dataInizio ? ` <span class="prevendite-data">(${escHtml(dataInizio)})</span>` : '';
         // Stessa struttura delle righe di programmazione (titolo / orari / prezzo): stesso font e stessa grandezza
         const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm({film:s.film, versione:(s.versione||'').trim()}, [PREVENDITA_ROOM])}</span></div>` : '';
-        return `<div class="zone-row${showPrezzo ? ' with-price' : ''}">
+        const roomsCell = showSala ? `<div class="zf-cell zf-room-cell"><span class="zf-room-neon" style="--room-neon:#C0C0C8">PREVENDITA</span></div>` : '';
+        const rowClass = `zone-row${showSala ? ' with-sala' : ''}${showPrezzo ? ' with-price' : ''}`;
+        return `<div class="${rowClass}">
+          ${roomsCell}
           <div class="zf-cell"><span class="zf-title">${badgeHTML}${escHtml(film)}${dataInizioTag}</span></div>
           <div class="zf-cell"><span class="zf-times">${escHtml(sortedTimes)}</span></div>
           ${priceCell}
