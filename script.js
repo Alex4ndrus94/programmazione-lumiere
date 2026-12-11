@@ -651,7 +651,7 @@ function renderBannerSheet(){
   function rowHTML(entry){
     const sortedTimes = sortTimesChronologically(entry.times).join(' - ');
     const versionTag = entry.versione ? ` (${escHtml(entry.versione)})` : '';
-    const salaTag = showSala ? ' — ' + Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)}">${escHtml(name)}</span>`).join(' / ') : '';
+    const salaTag = showSala ? ' | ' + Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)}">${escHtml(name)}</span>`).join(' / ') : '';
     const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm(entry)}</span></div>` : '';
     return `<div class="zone-row${showPrezzo ? ' with-price' : ''}">
       <div class="zf-cell"><span class="zf-title">${escHtml(entry.film)}${versionTag}${salaTag}</span></div>
