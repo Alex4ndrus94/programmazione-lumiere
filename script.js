@@ -651,7 +651,7 @@ function renderBannerSheet(){
   function rowHTML(entry){
     const sortedTimes = sortTimesChronologically(entry.times).join(' - ');
     const versionTag = entry.versione ? ` (${escHtml(entry.versione)})` : '';
-    const roomsCell = showSala ? `<div class="zf-cell zf-room-cell">${Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)}">${escHtml(name)}</span>`).join('<span class="zf-room-separator">/</span>')}</div>` : '';
+    const roomsCell = showSala ? `<div class="zf-cell zf-room-cell">${Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)};--room-ink:${darkenRoomColor(roomColorByName(name))}">${escHtml(name)}</span>`).join('<span class="zf-room-separator">/</span>')}</div>` : '';
     const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm(entry)}</span></div>` : '';
     const rowClass = `zone-row${showSala ? ' with-sala' : ''}${showPrezzo ? ' with-price' : ''}`;
     return `<div class="${rowClass}">
@@ -825,6 +825,14 @@ function lightenColor(hex, whiteAmount){
 function roomColorByName(name){
   const r = ROOMS.find(r=>r.name===name);
   return r ? r.color : '#888';
+}
+
+// Colore pieno più scuro per garantire leggibilità del nome sala sul fondo bianco.
+function darkenRoomColor(hex){
+  const value = String(hex || '#666').replace('#','');
+  const r=parseInt(value.slice(0,2),16), g=parseInt(value.slice(2,4),16), b=parseInt(value.slice(4,6),16);
+  const darken=c=>Math.round(c*0.62);
+  return '#' + [r,g,b].map(c=>darken(c).toString(16).padStart(2,'0')).join('');
 }
 
 function pricesForFilm(entry, rooms){
