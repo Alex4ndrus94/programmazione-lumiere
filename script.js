@@ -619,7 +619,24 @@ function renderBannerSheet(){
       s.times.split('-').map(t=>t.trim()).filter(Boolean).forEach(t=>entry.times.add(t));
     });
   });
-  let entries = Array.from(filmMap.values());
+  // Ordina i film in base alla sequenza dei loro spettacoli, indipendentemente dalla sala.
+  // In caso di primo orario uguale, confronta anche il secondo, il terzo e così via.
+  function compareFilmEntriesByStartTime(a, b){
+    const toMinutes = value => {
+      const match = String(value || '').match(/(\d{1,2})[:.](\d{2})/);
+      return match ? parseInt(match[1], 10) * 60 + parseInt(match[2], 10) : Number.POSITIVE_INFINITY;
+    };
+    const timesA = sortTimesChronologically(a.times);
+    const timesB = sortTimesChronologically(b.times);
+    const count = Math.max(timesA.length, timesB.length);
+    for(let i = 0; i < count; i++){
+      const minuteA = i < timesA.length ? toMinutes(timesA[i]) : Number.POSITIVE_INFINITY;
+      const minuteB = i < timesB.length ? toMinutes(timesB[i]) : Number.POSITIVE_INFINITY;
+      if(minuteA !== minuteB) return minuteA - minuteB;
+    }
+    return 0; // a parità completa mantiene l'ordine originario
+  }
+  let entries = Array.from(filmMap.values()).sort(compareFilmEntriesByStartTime);
   const normali = entries.filter(e=>!e.sezionePromo);
 
   // Raggruppa per il testo ESATTO scritto in "Sezione promo": ogni nome diverso
