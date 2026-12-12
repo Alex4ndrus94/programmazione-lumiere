@@ -276,6 +276,10 @@
   #sheet-banner .banner-zone .zone-row:last-child{border-bottom:none;}
   #sheet-banner .banner-zone .zf-cell{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;}
   #sheet-banner .banner-zone .zf-title{font-family:'Inter';font-weight:800;font-size:calc(27px * var(--zs,1));color:#141212;text-transform:uppercase;line-height:1.15;white-space:nowrap;}
+  #sheet-banner .banner-zone .zf-icon-badge{
+    display:inline-block;width:0.92em;height:0.92em;object-fit:contain;
+    vertical-align:-0.08em;margin-right:0.22em;flex-shrink:0;
+  }
   #sheet-banner .banner-zone .zf-room-neon{
     display:inline-block;vertical-align:0.04em;margin-left:0.12em;
     font-family:'Bebas Neue','Inter',sans-serif;font-weight:400;
