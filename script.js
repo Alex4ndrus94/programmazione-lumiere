@@ -650,7 +650,9 @@ function renderBannerSheet(){
 
   function rowHTML(entry){
     const sortedTimes = sortTimesChronologically(entry.times).join(' - ');
-    const versionTag = entry.versione ? ` (${escHtml(entry.versione)})` : '';
+    // In programmazione usiamo gli stessi pittogrammi di versione già previsti
+    // per gli altri formati: il 3D non viene più scritto come testo nel titolo.
+    const versionTag = versionBadges({versione:entry.versione, sezionePromo:entry.sezionePromo}, 'zf');
     const roomsCell = showSala ? `<div class="zf-cell zf-room-cell">${Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)};--room-ink:${darkenRoomColor(roomColorByName(name))}">${escHtml(name)}</span>`).join('<span class="zf-room-separator">/</span>')}</div>` : '';
     const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm(entry)}</span></div>` : '';
     const rowClass = `zone-row${showSala ? ' with-sala' : ''}${showPrezzo ? ' with-price' : ''}`;
