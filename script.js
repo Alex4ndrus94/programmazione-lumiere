@@ -230,11 +230,11 @@ function screeningRow(roomId, s, idx){
     <div class="date-range-fields">
       <div>
         <span class="field-label">Data inizio (facoltativa)</span>
-        <input type="date" value="${/^\\d{4}-\\d{2}-\\d{2}$/.test(s.dataInizio||'') ? escAttr(s.dataInizio) : ''}" data-field="dataInizio">
+        <input type="date" value="${/^\d{4}-\d{2}-\d{2}$/.test(s.dataInizio||'') ? escAttr(s.dataInizio) : ''}" data-field="dataInizio">
       </div>
       <div>
         <span class="field-label">Data fine (facoltativa)</span>
-        <input type="date" value="${/^\\d{4}-\\d{2}-\\d{2}$/.test(s.dataFine||'') ? escAttr(s.dataFine) : ''}" data-field="dataFine">
+        <input type="date" value="${/^\d{4}-\d{2}-\d{2}$/.test(s.dataFine||'') ? escAttr(s.dataFine) : ''}" data-field="dataFine">
       </div>
     </div>` : '';
   const validityField = roomId !== 'prevendita' ? `
@@ -242,6 +242,25 @@ function screeningRow(roomId, s, idx){
       <span class="field-label">Validità (facoltativo — es. Solo sabato e domenica)</span>
       <input type="text" value="${escAttr(s.validita||'')}" data-field="validita" maxlength="40" placeholder="es. Solo sabato e domenica">
     </div>` : '';
+  row.innerHTML = `
+    <div>
+      <span class="field-label">Film</span>
+      <input type="text" value="${escAttr(s.film)}" data-field="film">
+    </div>
+    <div>
+      <span class="field-label">Orari (es. 17:30 - 20:00)</span>
+      <input type="text" value="${escAttr(s.times)}" data-field="times">
+    </div>
+    <div>
+      <span class="field-label">Versione (facoltativo — es. OV, 3D. Lascia vuoto se è solo copertura interna in un'altra sala)</span>
+      <input type="text" value="${escAttr(s.versione||'')}" data-field="versione" placeholder="es. OV, 3D">
+    </div>
+    <div>
+      <span class="field-label">Sezione promo (facoltativo — es. CineRevolution, Cinema in Festa. Se compilato, nel banner pubblico il film comparirà raggruppato sotto quell'etichetta SENZA mostrare il prezzo)</span>
+      <input type="text" value="${escAttr(s.sezionePromo||'')}" data-field="sezionePromo" placeholder="es. CineRevolution">
+    </div>
+    ${validityField}
+    ${dateFields}
     <div>
       <span class="field-label">Intervallo (facoltativo — se lasciato vuoto vale 5 min)</span>
       <select data-field="intervallo">
@@ -671,7 +690,7 @@ function renderBannerSheet(){
     });
     const badgeColors = ['#2E7D32','#1B3A6B','#8B2E2E','#6A3E9E','#B5651D'];
     contentHTML += `<div class="prevendite-bar">★ PREVENDITE ★</div>`;
-    const dateValue = value => /^\\d{4}-\\d{2}-\\d{2}$/.test(value||'') ? value : '';
+    const dateValue = value => /^\d{4}-\d{2}-\d{2}$/.test(value||'') ? value : '';
     prevenditaScreenings.sort((a,b)=>{
       const startA = dateValue(a.dataInizio) || '9999-12-31';
       const startB = dateValue(b.dataInizio) || '9999-12-31';
@@ -697,7 +716,7 @@ function renderBannerSheet(){
         const dataInizio = (s.dataInizio||'').trim();
         const dataFine = (s.dataFine||'').trim();
         const formatDate = value => {
-          if(/^\\d{4}-\\d{2}-\\d{2}$/.test(value)){
+          if(/^\d{4}-\d{2}-\d{2}$/.test(value)){
             const [year, month, day] = value.split('-');
             return `${day}/${month}/${year}`;
           }
