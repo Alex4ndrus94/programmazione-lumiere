@@ -171,7 +171,7 @@ function renderEditor(){
     addBtn.textContent = '+ Aggiungi film';
     addBtn.onclick = ()=>{
       data[room.id] = data[room.id] || [];
-      data[room.id].push({film:'', times:'', versione:'', sezionePromo:'', validita:'', intervallo:'', mostraIntervallo:DEFAULT_MOSTRA_INTERVALLO, intero:'', ridotto:'', abb:'N'});
+      data[room.id].push({film:'', times:'', versione:'', sezionePromo:'', validita:'', dataInizio:'', dataFine:'', intervallo:'', mostraIntervallo:DEFAULT_MOSTRA_INTERVALLO, intero:'', ridotto:'', abb:'N'});
       saveData(); renderEditor();
     };
     box.appendChild(addBtn);
@@ -226,33 +226,20 @@ function priceSelectHTML(fieldName, currentValue, options, allowEmpty){
 function screeningRow(roomId, s, idx){
   const row = document.createElement('div');
   row.className = 'screening-row';
-  const dataInizioField = roomId === 'prevendita' ? `
-    <div>
-      <span class="field-label">Data inizio (facoltativo — es. "dal 19 agosto". Compare accanto al titolo nel banner)</span>
-      <input type="text" value="${escAttr(s.dataInizio||'')}" data-field="dataInizio" placeholder="es. dal 19 agosto">
+  const dateFields = roomId === 'prevendita' ? `
+    <div class="date-range-fields">
+      <div>
+        <span class="field-label">Data inizio (facoltativa)</span>
+        <input type="date" value="${/^\\d{4}-\\d{2}-\\d{2}$/.test(s.dataInizio||'') ? escAttr(s.dataInizio) : ''}" data-field="dataInizio">
+      </div>
+      <div>
+        <span class="field-label">Data fine (facoltativa)</span>
+        <input type="date" value="${/^\\d{4}-\\d{2}-\\d{2}$/.test(s.dataFine||'') ? escAttr(s.dataFine) : ''}" data-field="dataFine">
+      </div>
     </div>` : '';
-  row.innerHTML = `
-    <div>
-      <span class="field-label">Film</span>
-      <input type="text" value="${escAttr(s.film)}" data-field="film">
-    </div>
-    <div>
-      <span class="field-label">Orari (es. 17:30 - 20:00)</span>
-      <input type="text" value="${escAttr(s.times)}" data-field="times">
-    </div>
-    <div>
-      <span class="field-label">Versione (facoltativo — es. OV, 3D. Lascia vuoto se è solo copertura interna in un'altra sala)</span>
-      <input type="text" value="${escAttr(s.versione||'')}" data-field="versione" placeholder="es. OV, 3D">
-    </div>
-    <div>
-      <span class="field-label">Sezione promo (facoltativo — es. CineRevolution, Cinema in Festa. Se compilato, nel banner pubblico il film comparirà raggruppato sotto quell'etichetta SENZA mostrare il prezzo)</span>
-      <input type="text" value="${escAttr(s.sezionePromo||'')}" data-field="sezionePromo" placeholder="es. CineRevolution">
-    </div>
-    <div>
-      <span class="field-label">Validità (facoltativo — es. Solo sabato e domenica. Se lasciato vuoto non compare nulla; se compilato: in A5 e sfondo mobile appare una piccola etichetta accanto al titolo; nel banner il film va in una sezione separata con quella dicitura, insieme agli altri film con lo stesso testo)</span>
-      <input type="text" value="${escAttr(s.validita||'')}" data-field="validita" maxlength="40" placeholder="es. Solo sabato e domenica">
-    </div>
-    ${dataInizioField}
+  const validityField = roomId !== 'prevendita' ? `
+${validityField}
+    ${dateFields}
     <div>
       <span class="field-label">Intervallo (facoltativo — se lasciato vuoto vale 5 min)</span>
       <select data-field="intervallo">
@@ -682,7 +669,21 @@ function renderBannerSheet(){
     });
     const badgeColors = ['#2E7D32','#1B3A6B','#8B2E2E','#6A3E9E','#B5651D'];
     contentHTML += `<div class="prevendite-bar">★ PREVENDITE ★</div>`;
-    contentHTML += Array.from(byFilm.entries()).map(([film, list])=>{
+    const dateValue = value => /^\\d{4}-\\d{2}-\\d{2}$/.test(value||'') ? value : '';
+    prevenditaScreenings.sort((a,b)=>{
+      const startA = dateValue(a.dataInizio) || '9999-12-31';
+      const startB = dateValue(b.dataInizio) || '9999-12-31';
+      if(startA !== startB) return startA.localeCompare(startB);
+      const endA = dateValue(a.dataFine) || '9999-12-31';
+      const endB = dateValue(b.dataFine) || '9999-12-31';
+      return endA.localeCompare(endB);
+    });
+    const sortedByFilm = new Map();
+    prevenditaScreenings.forEach(s=>{
+      if(!sortedByFilm.has(s.film)) sortedByFilm.set(s.film, []);
+      sortedByFilm.get(s.film).push(s);
+    });
+    contentHTML += Array.from(sortedByFilm.entries()).map(([film, list])=>{
       return list.map((s,i)=>{
         // Nei PROSSIMAMENTE la versione resta un'etichetta testuale colorata.
         // Compare solo se il campo Versione è compilato (es. 3D).
@@ -692,14 +693,25 @@ function renderBannerSheet(){
         s.times.split('-').map(t=>t.trim()).filter(Boolean).forEach(t=>times.add(t));
         const sortedTimes = sortTimesChronologically(times).join(' - ');
         const dataInizio = (s.dataInizio||'').trim();
-        const dataInizioTag = dataInizio ? ` <span class="prevendite-data">(${escHtml(dataInizio)})</span>` : '';
+        const dataFine = (s.dataFine||'').trim();
+        const formatDate = value => {
+          if(/^\\d{4}-\\d{2}-\\d{2}$/.test(value)){
+            const [year, month, day] = value.split('-');
+            return `${day}/${month}/${year}`;
+          }
+          return value;
+        };
+        const dateParts = [];
+        if(dataInizio) dateParts.push(`DAL ${formatDate(dataInizio)}`);
+        if(dataFine) dateParts.push(`AL ${formatDate(dataFine)}`);
+        const dateRangeTag = dateParts.length ? `<span class="prevendite-data">${escHtml(dateParts.join(' — '))}</span>` : '';
         // Stessa struttura delle righe di programmazione (titolo / orari / prezzo): stesso font e stessa grandezza
         const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm({film:s.film, versione:(s.versione||'').trim()}, [PREVENDITA_ROOM])}</span></div>` : '';
         const roomsCell = showSala ? `<div class="zf-cell zf-room-cell"><span class="zf-room-neon" style="--room-neon:#C0C0C8">PREVENDITA</span></div>` : '';
         const rowClass = `zone-row${showSala ? ' with-sala' : ''}${showPrezzo ? ' with-price' : ''}`;
         return `<div class="${rowClass}">
           ${roomsCell}
-          <div class="zf-cell"><span class="zf-title">${badgeHTML}${escHtml(film)}${dataInizioTag}</span></div>
+          <div class="zf-cell"><span class="zf-title">${dateRangeTag ? dateRangeTag + ' ' : ''}${badgeHTML}${escHtml(film)}</span></div>
           <div class="zf-cell"><span class="zf-times">${escHtml(sortedTimes)}</span></div>
           ${priceCell}
         </div>`;
