@@ -326,3 +326,30 @@
   margin:0;
   accent-color:#E8622C;
 }
+
+/* Calendario grafico per le date PREVENDITA */
+.date-picker{position:relative;}
+.date-picker-trigger{
+  width:100%;text-align:left;background:#0c0b0a;border:1px solid var(--line);
+  color:var(--ivory);padding:10px;border-radius:7px;font:14px 'Inter',sans-serif;
+  cursor:pointer;min-height:40px;
+}
+.date-picker-trigger:focus{outline:2px solid #E8622C;outline-offset:1px;}
+.date-picker-popover{
+  position:absolute;top:calc(100% + 6px);left:0;width:min(290px, calc(100vw - 56px));
+  padding:12px;background:#191715;border:1px solid rgba(245,240,230,.22);
+  border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:30;
+}
+.date-picker-popover[hidden]{display:none;}
+.calendar-head{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;text-align:center;gap:6px;margin-bottom:10px;}
+.calendar-head strong{text-transform:capitalize;font-size:13px;}
+.calendar-head button,.calendar-day,.calendar-clear{
+  border:0;border-radius:6px;background:#292522;color:var(--ivory);cursor:pointer;
+}
+.calendar-head button{height:32px;font-size:22px;}
+.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;}
+.calendar-weekdays{font-size:10px;color:var(--ivory-dim);margin-bottom:5px;}
+.calendar-day{height:32px;font-size:12px;}
+.calendar-day:hover,.calendar-day.selected{background:#E8622C;color:#fff;font-weight:800;}
+.calendar-empty{height:32px;}
+.calendar-clear{width:100%;padding:8px;margin-top:10px;font-size:11px;color:var(--ivory-dim);}
