@@ -653,7 +653,7 @@ function renderBannerSheet(){
     // Nel banner pubblico la versione è sempre un'etichetta testuale colorata,
     // come nelle prevendite: niente icone 3D/OV nella programmazione normale.
     const versionText = (entry.versione||'').trim();
-    const versionColor = /3d/i.test(versionText) ? '#2E7D32' : (/ov|v\\.?o|originale/i.test(versionText) ? '#1B3A6B' : '#6A3E9E');
+    const versionColor = /3d/i.test(versionText) ? '#2E7D32' : (/ov|v\.?o|originale/i.test(versionText) ? '#1B3A6B' : '#6A3E9E');
     const versionTag = versionText ? `<span class="zf-version-badge" style="background:${versionColor}">${escHtml(versionText.toUpperCase())}</span>` : '';
     const roomsCell = showSala ? `<div class="zf-cell zf-room-cell">${Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)};--room-ink:${darkenRoomColor(roomColorByName(name))}">${escHtml(name)}</span>`).join('<span class="zf-room-separator">/</span>')}</div>` : '';
     const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm(entry)}</span></div>` : '';
