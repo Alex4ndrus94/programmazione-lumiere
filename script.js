@@ -678,12 +678,14 @@ function renderBannerSheet(){
       if(!byFilm.has(s.film)) byFilm.set(s.film, []);
       byFilm.get(s.film).push(s);
     });
+    const badgeColors = ['#2E7D32','#1B3A6B','#8B2E2E','#6A3E9E','#B5651D'];
     contentHTML += `<div class="prevendite-bar">★ PREVENDITE ★</div>`;
     contentHTML += Array.from(byFilm.entries()).map(([film, list])=>{
       return list.map((s,i)=>{
-        // Anche nei PROSSIMAMENTE/prevendite la versione usa le stesse icone
-        // grafiche della programmazione (3D, OV), non un'etichetta testuale.
-        const badgeHTML = versionBadges({versione:s.versione, sezionePromo:''}, 'zf');
+        // Nei PROSSIMAMENTE la versione resta un'etichetta testuale colorata.
+        // Compare solo se il campo Versione è compilato (es. 3D).
+        const color = badgeColors[i % badgeColors.length];
+        const badgeHTML = s.versione ? `<span class="prevendite-badge" style="background:${color}">${escHtml(s.versione.toUpperCase())}</span>` : '';
         const times = new Set();
         s.times.split('-').map(t=>t.trim()).filter(Boolean).forEach(t=>times.add(t));
         const sortedTimes = sortTimesChronologically(times).join(' - ');
