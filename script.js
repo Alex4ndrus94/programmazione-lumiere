@@ -724,7 +724,7 @@ function renderBannerSheet(){
     // Nel banner pubblico la versione è sempre un'etichetta testuale colorata,
     // come nelle prevendite: niente icone 3D/OV nella programmazione normale.
     const versionText = (entry.versione||'').trim();
-    const versionColor = /3d/i.test(versionText) ? '#2E7D32' : (/ov|v\.?o|originale/i.test(versionText) ? '#1B3A6B' : '#6A3E9E');
+    const versionColor = '#D000A8'; // Magenta dedicato alle versioni 3D / V.O.
     const versionTag = versionText ? `<span class="zf-version-badge" style="background:${versionColor}">${escHtml(versionText.toUpperCase())}</span>` : '';
     const roomsCell = showSala ? `<div class="zf-cell zf-room-cell">${Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)};--room-ink:${darkenRoomColor(roomColorByName(name))}">${escHtml(name)}</span>`).join('<span class="zf-room-separator">/</span>')}</div>` : '';
     const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm(entry)}</span></div>` : '';
@@ -772,7 +772,7 @@ function renderBannerSheet(){
         // Nei PROSSIMAMENTE la versione resta un'etichetta testuale colorata.
         // Compare solo se il campo Versione è compilato (es. 3D).
         const color = badgeColors[i % badgeColors.length];
-        const badgeHTML = s.versione ? `<span class="prevendite-badge" style="background:${color}">${escHtml(s.versione.toUpperCase())}</span>` : '';
+        const badgeHTML = s.versione ? `<span class="prevendite-badge" style="background:#D000A8">${escHtml(s.versione.toUpperCase())}</span>` : '';
         const times = new Set();
         s.times.split('-').map(t=>t.trim()).filter(Boolean).forEach(t=>times.add(t));
         const sortedTimes = sortTimesChronologically(times).join(' - ');
@@ -804,7 +804,7 @@ function renderBannerSheet(){
         const rowClass = `zone-row${showSala ? ' with-sala' : ''}${showPrezzo ? ' with-price' : ''}`;
         return `<div class="${rowClass}">
           ${roomsCell}
-          <div class="zf-cell"><span class="zf-title">${dateRangeTag ? dateRangeTag + ' ' : ''}${badgeHTML}${escHtml(film)}</span></div>
+          <div class="zf-cell"><span class="zf-title">${dateRangeTag ? dateRangeTag + ' ' : ''}${escHtml(film)}</span>${badgeHTML ? ' ' + badgeHTML : ''}</div>
           <div class="zf-cell"><span class="zf-times">${escHtml(sortedTimes)}</span></div>
           ${priceCell}
         </div>`;
