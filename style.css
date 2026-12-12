@@ -301,13 +301,12 @@
     font-family:'Inter';font-weight:800;font-size:calc(14px * var(--zs,1));letter-spacing:1px;text-transform:uppercase;
     padding:calc(4px * var(--zg,1)) 0;margin-top:calc(4px * var(--zg,1));
   }
-  #sheet-banner .banner-zone .prevendite-badge{
-    display:inline-block;vertical-align:middle;font-family:'Inter';font-weight:800;font-size:0.55em;color:#fff;
-    padding:0.15em 0.6em;margin-right:0.5em;border-radius:5px;text-transform:uppercase;line-height:1.2;
-  }
+  #sheet-banner .banner-zone .prevendite-badge,
   #sheet-banner .banner-zone .zf-version-badge{
-    display:inline-block;vertical-align:middle;font-family:'Inter';font-weight:800;font-size:0.55em;color:#fff;
-    padding:0.15em 0.6em;margin-left:0.5em;border-radius:5px;text-transform:uppercase;line-height:1.2;white-space:nowrap;
+    display:inline-block;vertical-align:middle;font-family:'Inter';font-weight:900;font-size:0.55em;color:#fff;
+    padding:0.15em 0.6em;margin-left:0.5em;border:1px solid #fff;border-radius:4px;
+    text-transform:uppercase;line-height:1.2;white-space:nowrap;
+    text-shadow:0 1px 1px #000;box-shadow:0 0 0 1px #650052;
   }
   #sheet-banner .banner-zone .prevendite-data{display:inline-block;font-family:'Inter';font-weight:800;font-size:0.55em;color:#fff;background:#4b5563;padding:0.15em 0.55em;border-radius:5px;text-transform:none;white-space:nowrap;vertical-align:middle;}
 
