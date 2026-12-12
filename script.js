@@ -223,6 +223,59 @@ function priceSelectHTML(fieldName, currentValue, options, allowEmpty){
   return `<select data-field="${fieldName}">${optionsHTML}</select>`;
 }
 
+function parseISODate(value){
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value||'')) return null;
+  const [y,m,d]=value.split('-').map(Number);
+  const date=new Date(y,m-1,d);
+  return date.getFullYear()===y && date.getMonth()===m-1 && date.getDate()===d ? date : null;
+}
+function formatEditorDate(value){
+  const date=parseISODate(value);
+  return date ? date.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}) : 'Seleziona una data';
+}
+function toISODate(date){
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function mountDatePicker(row, roomId, idx, field){
+  const wrap=row.querySelector('[data-date-picker="'+field+'"]');
+  if(!wrap) return;
+  const trigger=wrap.querySelector('[data-date-trigger]');
+  const popover=wrap.querySelector('[data-date-popover]');
+  let viewDate=parseISODate(data[roomId][idx][field]) || new Date();
+  viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth(),1);
+  const render=()=>{
+    const year=viewDate.getFullYear(), month=viewDate.getMonth();
+    const monthLabel=viewDate.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+    const firstDay=(new Date(year,month,1).getDay()+6)%7;
+    const daysInMonth=new Date(year,month+1,0).getDate();
+    const selected=data[roomId][idx][field]||'';
+    let days='';
+    for(let i=0;i<firstDay;i++) days+='<span class="calendar-empty"></span>';
+    for(let day=1;day<=daysInMonth;day++){
+      const iso=toISODate(new Date(year,month,day));
+      days+=`<button type="button" class="calendar-day${iso===selected?' selected':''}" data-calendar-day="${iso}">${day}</button>`;
+    }
+    popover.innerHTML=`<div class="calendar-head"><button type="button" data-calendar-prev aria-label="Mese precedente">‹</button><strong>${monthLabel}</strong><button type="button" data-calendar-next aria-label="Mese successivo">›</button></div><div class="calendar-weekdays"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div><div class="calendar-days">${days}</div><button type="button" class="calendar-clear" data-calendar-clear>Rimuovi data</button>`;
+    popover.querySelector('[data-calendar-prev]').onclick=()=>{viewDate=new Date(year,month-1,1);render();};
+    popover.querySelector('[data-calendar-next]').onclick=()=>{viewDate=new Date(year,month+1,1);render();};
+    popover.querySelectorAll('[data-calendar-day]').forEach(button=>button.onclick=()=>{
+      data[roomId][idx][field]=button.dataset.calendarDay;
+      trigger.textContent=formatEditorDate(button.dataset.calendarDay);
+      saveData(); popover.hidden=true;
+    });
+    popover.querySelector('[data-calendar-clear]').onclick=()=>{
+      data[roomId][idx][field]='';
+      trigger.textContent='Seleziona una data';
+      saveData(); popover.hidden=true;
+    };
+  };
+  trigger.addEventListener('click',()=>{
+    const willOpen=popover.hidden;
+    row.querySelectorAll('.date-picker-popover').forEach(p=>p.hidden=true);
+    if(willOpen){render();popover.hidden=false;}
+  });
+}
+
 function screeningRow(roomId, s, idx){
   const row = document.createElement('div');
   row.className = 'screening-row';
@@ -230,11 +283,17 @@ function screeningRow(roomId, s, idx){
     <div class="date-range-fields">
       <div>
         <span class="field-label">Data inizio (facoltativa)</span>
-        <input type="date" value="${/^\d{4}-\d{2}-\d{2}$/.test(s.dataInizio||'') ? escAttr(s.dataInizio) : ''}" data-field="dataInizio">
+        <div class="date-picker" data-date-picker="dataInizio">
+          <button type="button" class="date-picker-trigger" data-date-trigger="dataInizio">${formatEditorDate(s.dataInizio)}</button>
+          <div class="date-picker-popover" data-date-popover="dataInizio" hidden></div>
+        </div>
       </div>
       <div>
         <span class="field-label">Data fine (facoltativa)</span>
-        <input type="date" value="${/^\d{4}-\d{2}-\d{2}$/.test(s.dataFine||'') ? escAttr(s.dataFine) : ''}" data-field="dataFine">
+        <div class="date-picker" data-date-picker="dataFine">
+          <button type="button" class="date-picker-trigger" data-date-trigger="dataFine">${formatEditorDate(s.dataFine)}</button>
+          <div class="date-picker-popover" data-date-popover="dataFine" hidden></div>
+        </div>
       </div>
     </div>` : '';
   const validityField = roomId !== 'prevendita' ? `
@@ -287,6 +346,10 @@ function screeningRow(roomId, s, idx){
       <button class="btn-remove">Rimuovi</button>
     </div>
   `;
+  if(roomId === 'prevendita'){
+    mountDatePicker(row, roomId, idx, 'dataInizio');
+    mountDatePicker(row, roomId, idx, 'dataFine');
+  }
   row.querySelectorAll('input,select:not(.move-room-select)').forEach(el=>{
     const eventName = el.type === 'checkbox' ? 'change' : 'input';
     el.addEventListener(eventName, ()=>{
@@ -715,17 +778,26 @@ function renderBannerSheet(){
         const sortedTimes = sortTimesChronologically(times).join(' - ');
         const dataInizio = (s.dataInizio||'').trim();
         const dataFine = (s.dataFine||'').trim();
-        const formatDate = value => {
-          if(/^\d{4}-\d{2}-\d{2}$/.test(value)){
-            const [year, month, day] = value.split('-');
-            return `${day}/${month}/${year}`;
-          }
-          return value;
+        const monthName = value => {
+          const date=parseISODate(value);
+          return date ? date.toLocaleDateString('it-IT',{month:'long'}).toUpperCase() : '';
         };
-        const dateParts = [];
-        if(dataInizio) dateParts.push(`DAL ${formatDate(dataInizio)}`);
-        if(dataFine) dateParts.push(`AL ${formatDate(dataFine)}`);
-        const dateRangeTag = dateParts.length ? `<span class="prevendite-data">${escHtml(dateParts.join(' — '))}</span>` : '';
+        const dayNumber = value => parseISODate(value)?.getDate() || '';
+        let dateLabel='';
+        if(dataInizio && dataFine){
+          if(dataInizio===dataFine){
+            dateLabel=`${dayNumber(dataInizio)} ${monthName(dataInizio)}`;
+          }else if(dataInizio.slice(0,7)===dataFine.slice(0,7)){
+            dateLabel=`DAL ${dayNumber(dataInizio)} AL ${dayNumber(dataFine)} ${monthName(dataFine)}`;
+          }else{
+            dateLabel=`DAL ${dayNumber(dataInizio)} ${monthName(dataInizio)} AL ${dayNumber(dataFine)} ${monthName(dataFine)}`;
+          }
+        }else if(dataInizio){
+          dateLabel=`DAL ${dayNumber(dataInizio)} ${monthName(dataInizio)}`;
+        }else if(dataFine){
+          dateLabel=`FINO AL ${dayNumber(dataFine)} ${monthName(dataFine)}`;
+        }
+        const dateRangeTag = dateLabel ? `<span class="prevendite-data">${escHtml(dateLabel)}</span>` : '';
         // Stessa struttura delle righe di programmazione (titolo / orari / prezzo): stesso font e stessa grandezza
         const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm({film:s.film, versione:(s.versione||'').trim()}, [PREVENDITA_ROOM])}</span></div>` : '';
         const roomsCell = showSala ? `<div class="zf-cell zf-room-cell"><span class="zf-room-neon" style="--room-neon:#C0C0C8">PREVENDITA</span></div>` : '';
