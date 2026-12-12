@@ -650,9 +650,11 @@ function renderBannerSheet(){
 
   function rowHTML(entry){
     const sortedTimes = sortTimesChronologically(entry.times).join(' - ');
-    // In programmazione usiamo gli stessi pittogrammi di versione già previsti
-    // per gli altri formati: il 3D non viene più scritto come testo nel titolo.
-    const versionTag = versionBadges({versione:entry.versione, sezionePromo:entry.sezionePromo}, 'zf');
+    // Nel banner pubblico la versione è sempre un'etichetta testuale colorata,
+    // come nelle prevendite: niente icone 3D/OV nella programmazione normale.
+    const versionText = (entry.versione||'').trim();
+    const versionColor = /3d/i.test(versionText) ? '#2E7D32' : (/ov|v\\.?o|originale/i.test(versionText) ? '#1B3A6B' : '#6A3E9E');
+    const versionTag = versionText ? `<span class="zf-version-badge" style="background:${versionColor}">${escHtml(versionText.toUpperCase())}</span>` : '';
     const roomsCell = showSala ? `<div class="zf-cell zf-room-cell">${Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)};--room-ink:${darkenRoomColor(roomColorByName(name))}">${escHtml(name)}</span>`).join('<span class="zf-room-separator">/</span>')}</div>` : '';
     const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm(entry)}</span></div>` : '';
     const rowClass = `zone-row${showSala ? ' with-sala' : ''}${showPrezzo ? ' with-price' : ''}`;
