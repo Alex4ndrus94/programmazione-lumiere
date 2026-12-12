@@ -308,7 +308,7 @@
     display:inline-block;vertical-align:middle;font-family:'Inter';font-weight:800;font-size:0.55em;color:#fff;
     padding:0.15em 0.6em;margin-left:0.5em;border-radius:5px;text-transform:uppercase;line-height:1.2;white-space:nowrap;
   }
-  #sheet-banner .banner-zone .prevendite-data{font-family:'Inter';font-weight:700;font-size:0.6em;color:#6b6b6b;text-transform:none;white-space:nowrap;}
+  #sheet-banner .banner-zone .prevendite-data{display:inline-block;font-family:'Inter';font-weight:800;font-size:0.55em;color:#fff;background:#4b5563;padding:0.15em 0.55em;border-radius:5px;text-transform:uppercase;white-space:nowrap;vertical-align:middle;}
 
 /* Visibilità intervallo nell'editor */
 .interval-visibility{
