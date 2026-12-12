@@ -238,8 +238,10 @@ function screeningRow(roomId, s, idx){
       </div>
     </div>` : '';
   const validityField = roomId !== 'prevendita' ? `
-${validityField}
-    ${dateFields}
+    <div>
+      <span class="field-label">Validità (facoltativo — es. Solo sabato e domenica)</span>
+      <input type="text" value="${escAttr(s.validita||'')}" data-field="validita" maxlength="40" placeholder="es. Solo sabato e domenica">
+    </div>` : '';
     <div>
       <span class="field-label">Intervallo (facoltativo — se lasciato vuoto vale 5 min)</span>
       <select data-field="intervallo">
