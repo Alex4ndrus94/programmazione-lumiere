@@ -780,7 +780,7 @@ function renderBannerSheet(){
         const dataFine = (s.dataFine||'').trim();
         const monthName = value => {
           const date=parseISODate(value);
-          return date ? date.toLocaleDateString('it-IT',{month:'long'}).toUpperCase() : '';
+          return date ? date.toLocaleDateString('it-IT',{month:'long'}).replace(/^./, letter=>letter.toLocaleUpperCase('it-IT')) : '';
         };
         const dayNumber = value => parseISODate(value)?.getDate() || '';
         let dateLabel='';
