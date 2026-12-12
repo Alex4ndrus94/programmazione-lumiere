@@ -671,7 +671,6 @@ function renderBannerSheet(){
   });
 
   // ---- Sezione PREVENDITE: dalla sala fantasma "prevendita", raggruppata per film ----
-  const badgeColors = ['#2E7D32','#1B3A6B','#8B2E2E','#6A3E9E','#B5651D'];
   const prevenditaScreenings = (data['prevendita']||[]).filter(s=>s.film);
   if(prevenditaScreenings.length){
     const byFilm = new Map();
@@ -682,8 +681,9 @@ function renderBannerSheet(){
     contentHTML += `<div class="prevendite-bar">★ PREVENDITE ★</div>`;
     contentHTML += Array.from(byFilm.entries()).map(([film, list])=>{
       return list.map((s,i)=>{
-        const color = badgeColors[i % badgeColors.length];
-        const badgeHTML = s.versione ? `<span class="prevendite-badge" style="background:${color}">${escHtml(s.versione.toUpperCase())}</span>` : '';
+        // Anche nei PROSSIMAMENTE/prevendite la versione usa le stesse icone
+        // grafiche della programmazione (3D, OV), non un'etichetta testuale.
+        const badgeHTML = versionBadges({versione:s.versione, sezionePromo:''}, 'zf');
         const times = new Set();
         s.times.split('-').map(t=>t.trim()).filter(Boolean).forEach(t=>times.add(t));
         const sortedTimes = sortTimesChronologically(times).join(' - ');
