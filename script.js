@@ -724,17 +724,22 @@ function renderBannerSheet(){
   }
   let entries = Array.from(filmMap.values()).sort(compareFilmEntriesByStartTime);
   const normali = entries.filter(e=>!e.sezionePromo);
-  // Ogni periodo compilato crea una fascia divisoria nella programmazione ordinaria.
+  // Le righe senza date restano sempre nella programmazione ordinaria:
+  // non devono dipendere dalla creazione delle fasce di validità.
+  const entriesWithoutValidity = normali
+    .filter(entry=>!(entry.dateLabel||'').trim())
+    .sort(compareFilmEntriesByStartTime);
+
+  // Solo i film con almeno una data vengono raggruppati sotto una fascia divisoria.
   const validityGroups = new Map();
-  normali.forEach(entry=>{
-    const label = (entry.dateLabel||'').trim();
-    const key = label || '__senza_validita__';
-    if(!validityGroups.has(key)) validityGroups.set(key, []);
-    validityGroups.get(key).push(entry);
+  normali.filter(entry=>(entry.dateLabel||'').trim()).forEach(entry=>{
+    const label = entry.dateLabel.trim();
+    if(!validityGroups.has(label)) validityGroups.set(label, []);
+    validityGroups.get(label).push(entry);
   });
   const programmingBlocks = Array.from(validityGroups.entries()).map(([label, groupEntries])=>({
-    label: label === '__senza_validita__' ? '' : label,
-    entries: groupEntries,
+    label,
+    entries: groupEntries.sort(compareFilmEntriesByStartTime),
     first: groupEntries[0]
   })).sort((a,b)=>compareFilmEntriesByStartTime(a.first,b.first));
 
@@ -766,8 +771,11 @@ function renderBannerSheet(){
   }
 
   let contentHTML = '';
+  // Prima renderizza sempre i film privi di validità, senza fascia divisoria.
+  contentHTML += entriesWithoutValidity.map(rowHTML).join('');
+  // Poi renderizza i gruppi con date, ciascuno preceduto dalla propria fascia.
   programmingBlocks.forEach(block=>{
-    if(block.label) contentHTML += `<div class="promo-section-bar">★ ${escHtml(block.label.toUpperCase())} ★</div>`;
+    contentHTML += `<div class="promo-section-bar">★ ${escHtml(block.label.toUpperCase())} ★</div>`;
     contentHTML += block.entries.map(rowHTML).join('');
   });
 
