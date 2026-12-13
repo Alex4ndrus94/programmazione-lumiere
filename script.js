@@ -254,6 +254,24 @@ function formatDateRangeLabel(screening){
   if(endDate) return `FINO AL ${day(end)} ${monthName(end)}`;
   return '';
 }
+
+// Formato compatto riservato ai documenti interni A5 e Mobile: (gg/mm).
+function formatCompactDateRangeLabel(screening){
+  const start=(screening?.dataInizio||'').trim();
+  const end=(screening?.dataFine||'').trim();
+  const startDate=parseISODate(start), endDate=parseISODate(end);
+  const shortDate=value=>{
+    const date=parseISODate(value);
+    return date ? String(date.getDate()).padStart(2,'0')+'/'+String(date.getMonth()+1).padStart(2,'0') : '';
+  };
+  if(startDate && endDate){
+    if(start===end) return `(${shortDate(start)})`;
+    return `(${shortDate(start)}–${shortDate(end)})`;
+  }
+  if(startDate) return `(dal ${shortDate(start)})`;
+  if(endDate) return `(fino al ${shortDate(end)})`;
+  return '';
+}
 function mountDatePicker(row, roomId, idx, field){
   const wrap=row.querySelector('[data-date-picker="'+field+'"]');
   if(!wrap) return;
@@ -521,7 +539,7 @@ function roomBandHTML(prefix, room, showPrices){
     const timesSet = new Set();
     s.times.split('-').map(t=>t.trim()).filter(Boolean).forEach(t=>timesSet.add(t));
     const sortedTimes = sortTimesChronologically(timesSet);
-    const dateLabel = formatDateRangeLabel(s);
+    const dateLabel = formatCompactDateRangeLabel(s);
     // Compatibilità: eventuali vecchie validità testuali già salvate restano visibili
     // finché non vengono sostituite con un intervallo di date.
     const legacyValidity = !dateLabel ? (s.validita||'').trim() : '';
