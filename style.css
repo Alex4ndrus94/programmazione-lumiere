@@ -309,6 +309,31 @@
     text-transform:uppercase;line-height:1.2;white-space:nowrap;
     text-shadow:0 1px 1px #000;box-shadow:0 0 0 1px #650052;
   }
+  /* Banner affollato: due colonne indipendenti e righe titolo/orari in verticale. */
+  #sheet-banner .banner-zone.is-split{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-content:center;align-items:start;column-gap:2.2%;
+    justify-content:stretch;
+  }
+  #sheet-banner .banner-zone.is-split .banner-column{
+    min-width:0;display:flex;flex-direction:column;justify-content:center;
+    gap:calc(4px * var(--zg,1));
+  }
+  #sheet-banner .banner-zone.is-split .zone-row{
+    display:flex;flex-direction:column;align-items:stretch;
+    gap:calc(2px * var(--zg,1));padding:calc(5px * var(--zg,1)) 0;
+  }
+  #sheet-banner .banner-zone.is-split .zone-row .zf-cell{
+    width:100%;min-width:0;justify-content:center;text-align:center;
+  }
+  #sheet-banner .banner-zone.is-split .zone-row .zf-title{
+    white-space:normal;display:block;overflow-wrap:anywhere;
+  }
+  #sheet-banner .banner-zone.is-split .zone-row .zf-times{display:block;}
+  #sheet-banner .banner-zone.is-split .zone-row .zf-room-cell{order:0;}
+  #sheet-banner .banner-zone.is-split .zone-row .zf-price{font-size:calc(17px * var(--zs,1));}
+  #sheet-banner .banner-zone.is-split .promo-section-bar,
+  #sheet-banner .banner-zone.is-split .prevendite-bar{margin-top:calc(7px * var(--zg,1));}
   #sheet-banner .banner-zone .prevendite-data{display:inline-block;font-family:'Inter';font-weight:800;font-size:0.55em;color:#fff;background:#4b5563;padding:0.15em 0.55em;border-radius:5px;text-transform:none;white-space:nowrap;vertical-align:middle;}
 
 /* Visibilità intervallo nell'editor */
