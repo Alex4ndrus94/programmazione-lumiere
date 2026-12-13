@@ -236,6 +236,24 @@ function formatEditorDate(value){
 function toISODate(date){
   return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 }
+function formatDateRangeLabel(screening){
+  const start=(screening?.dataInizio||'').trim();
+  const end=(screening?.dataFine||'').trim();
+  const startDate=parseISODate(start), endDate=parseISODate(end);
+  const monthName=value=>{
+    const date=parseISODate(value);
+    return date ? date.toLocaleDateString('it-IT',{month:'long'}).replace(/^./,letter=>letter.toLocaleUpperCase('it-IT')) : '';
+  };
+  const day=value=>parseISODate(value)?.getDate()||'';
+  if(startDate && endDate){
+    if(start===end) return `${day(start)} ${monthName(start)}`;
+    if(start.slice(0,7)===end.slice(0,7)) return `DAL ${day(start)} AL ${day(end)} ${monthName(end)}`;
+    return `DAL ${day(start)} ${monthName(start)} AL ${day(end)} ${monthName(end)}`;
+  }
+  if(startDate) return `DAL ${day(start)} ${monthName(start)}`;
+  if(endDate) return `FINO AL ${day(end)} ${monthName(end)}`;
+  return '';
+}
 function mountDatePicker(row, roomId, idx, field){
   const wrap=row.querySelector('[data-date-picker="'+field+'"]');
   if(!wrap) return;
@@ -279,7 +297,7 @@ function mountDatePicker(row, roomId, idx, field){
 function screeningRow(roomId, s, idx){
   const row = document.createElement('div');
   row.className = 'screening-row';
-  const dateFields = roomId === 'prevendita' ? `
+  const dateFields = `
     <div class="date-range-fields">
       <div>
         <span class="field-label">Data inizio (facoltativa)</span>
@@ -295,12 +313,7 @@ function screeningRow(roomId, s, idx){
           <div class="date-picker-popover" data-date-popover="dataFine" hidden></div>
         </div>
       </div>
-    </div>` : '';
-  const validityField = roomId !== 'prevendita' ? `
-    <div>
-      <span class="field-label">Validità (facoltativo — es. Solo sabato e domenica)</span>
-      <input type="text" value="${escAttr(s.validita||'')}" data-field="validita" maxlength="40" placeholder="es. Solo sabato e domenica">
-    </div>` : '';
+    </div>`;
   row.innerHTML = `
     <div>
       <span class="field-label">Film</span>
@@ -318,7 +331,6 @@ function screeningRow(roomId, s, idx){
       <span class="field-label">Sezione promo (facoltativo — es. CineRevolution, Cinema in Festa. Se compilato, nel banner pubblico il film comparirà raggruppato sotto quell'etichetta SENZA mostrare il prezzo)</span>
       <input type="text" value="${escAttr(s.sezionePromo||'')}" data-field="sezionePromo" placeholder="es. CineRevolution">
     </div>
-    ${validityField}
     ${dateFields}
     <div>
       <span class="field-label">Intervallo (facoltativo — se lasciato vuoto vale 5 min)</span>
@@ -346,10 +358,8 @@ function screeningRow(roomId, s, idx){
       <button class="btn-remove">Rimuovi</button>
     </div>
   `;
-  if(roomId === 'prevendita'){
-    mountDatePicker(row, roomId, idx, 'dataInizio');
-    mountDatePicker(row, roomId, idx, 'dataFine');
-  }
+  mountDatePicker(row, roomId, idx, 'dataInizio');
+  mountDatePicker(row, roomId, idx, 'dataFine');
   row.querySelectorAll('input,select:not(.move-room-select)').forEach(el=>{
     const eventName = el.type === 'checkbox' ? 'change' : 'input';
     el.addEventListener(eventName, ()=>{
@@ -511,12 +521,17 @@ function roomBandHTML(prefix, room, showPrices){
     const timesSet = new Set();
     s.times.split('-').map(t=>t.trim()).filter(Boolean).forEach(t=>timesSet.add(t));
     const sortedTimes = sortTimesChronologically(timesSet);
-    const validity = (s.validita||'').trim();
-    const validityHTML = validity ? `<span class="${prefix}-validity">${escHtml(validity)}</span>` : '';
+    const dateLabel = formatDateRangeLabel(s);
+    // Compatibilità: eventuali vecchie validità testuali già salvate restano visibili
+    // finché non vengono sostituite con un intervallo di date.
+    const legacyValidity = !dateLabel ? (s.validita||'').trim() : '';
+    const validityHTML = dateLabel
+      ? `<span class="${prefix}-validity">${escHtml(dateLabel)}</span>`
+      : (legacyValidity ? `<span class="${prefix}-validity">${escHtml(legacyValidity)}</span>` : '');
     const pills = sortedTimes.map(t=>`<span class="${prefix}-pill" style="background:${room.color}">${escHtml(t)}</span>`).join('');
     contentCells += `<div class="${prefix}-cell ${prefix}-content-cell" id="content-${cellId}" style="${cellStyle(variant.content[i])}">
-      <span class="${prefix}-film-title">${escHtml(s.film)}</span>
       ${validityHTML}
+      <span class="${prefix}-film-title">${escHtml(s.film)}</span>
       ${versionBadges(s, prefix)}
       ${pills}
       ${intervalIconHTML(s, prefix)}
@@ -677,13 +692,13 @@ function renderBannerSheet(){
   ROOMS.forEach(room=>{
     (data[room.id]||[]).forEach(s=>{
       if(!s.film) return;
-      // Nel banner la "Validità" funziona come la sezione promo: il film finisce in una sezione
-      // separata con quella dicitura (più film con lo stesso testo condividono la stessa sezione).
-      // Se sono compilati entrambi i campi, vince la sezione promo.
-      const sezione = (s.sezionePromo||'').trim() || (s.validita||'').trim();
-      const key = (s.film.trim().toLowerCase())+'|'+((s.versione||'').trim().toLowerCase())+'|'+sezione.toLowerCase();
+      // Le date sono un'etichetta accanto al titolo, non una sezione promozionale.
+      // Le vecchie validità testuali restano come fallback per i dati già presenti.
+      const sezione = (s.sezionePromo||'').trim() || (!s.dataInizio && !s.dataFine ? (s.validita||'').trim() : '');
+      const dateLabel = formatDateRangeLabel(s);
+      const key = (s.film.trim().toLowerCase())+'|'+((s.versione||'').trim().toLowerCase())+'|'+sezione.toLowerCase()+'|'+dateLabel.toLowerCase();
       if(!filmMap.has(key)){
-        filmMap.set(key, {film:s.film.trim(), versione:(s.versione||'').trim(), sezionePromo:sezione, times:new Set(), rooms:new Set()});
+        filmMap.set(key, {film:s.film.trim(), versione:(s.versione||'').trim(), sezionePromo:sezione, dateLabel, times:new Set(), rooms:new Set()});
       }
       const entry = filmMap.get(key);
       entry.rooms.add(room.name);
@@ -729,9 +744,10 @@ function renderBannerSheet(){
     const roomsCell = showSala ? `<div class="zf-cell zf-room-cell">${Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)};--room-ink:${darkenRoomColor(roomColorByName(name))}">${escHtml(name)}</span>`).join('<span class="zf-room-separator">/</span>')}</div>` : '';
     const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm(entry)}</span></div>` : '';
     const rowClass = `zone-row${showSala ? ' with-sala' : ''}${showPrezzo ? ' with-price' : ''}`;
+    const dateTag = entry.dateLabel ? `<span class="prevendite-data">${escHtml(entry.dateLabel)}</span> ` : '';
     return `<div class="${rowClass}">
       ${roomsCell}
-      <div class="zf-cell"><span class="zf-title">${escHtml(entry.film)}${versionTag}</span></div>
+      <div class="zf-cell"><span class="zf-title">${dateTag}${escHtml(entry.film)}${versionTag}</span></div>
       <div class="zf-cell"><span class="zf-times">${escHtml(sortedTimes)}</span></div>
       ${priceCell}
     </div>`;
@@ -776,27 +792,7 @@ function renderBannerSheet(){
         const times = new Set();
         s.times.split('-').map(t=>t.trim()).filter(Boolean).forEach(t=>times.add(t));
         const sortedTimes = sortTimesChronologically(times).join(' - ');
-        const dataInizio = (s.dataInizio||'').trim();
-        const dataFine = (s.dataFine||'').trim();
-        const monthName = value => {
-          const date=parseISODate(value);
-          return date ? date.toLocaleDateString('it-IT',{month:'long'}).replace(/^./, letter=>letter.toLocaleUpperCase('it-IT')) : '';
-        };
-        const dayNumber = value => parseISODate(value)?.getDate() || '';
-        let dateLabel='';
-        if(dataInizio && dataFine){
-          if(dataInizio===dataFine){
-            dateLabel=`${dayNumber(dataInizio)} ${monthName(dataInizio)}`;
-          }else if(dataInizio.slice(0,7)===dataFine.slice(0,7)){
-            dateLabel=`DAL ${dayNumber(dataInizio)} AL ${dayNumber(dataFine)} ${monthName(dataFine)}`;
-          }else{
-            dateLabel=`DAL ${dayNumber(dataInizio)} ${monthName(dataInizio)} AL ${dayNumber(dataFine)} ${monthName(dataFine)}`;
-          }
-        }else if(dataInizio){
-          dateLabel=`DAL ${dayNumber(dataInizio)} ${monthName(dataInizio)}`;
-        }else if(dataFine){
-          dateLabel=`FINO AL ${dayNumber(dataFine)} ${monthName(dataFine)}`;
-        }
+        const dateLabel = formatDateRangeLabel(s);
         const dateRangeTag = dateLabel ? `<span class="prevendite-data">${escHtml(dateLabel)}</span>` : '';
         // Stessa struttura delle righe di programmazione (titolo / orari / prezzo): stesso font e stessa grandezza
         const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm({film:s.film, versione:(s.versione||'').trim()}, [PREVENDITA_ROOM])}</span></div>` : '';
