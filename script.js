@@ -905,26 +905,58 @@ function fitZone(id){
   const zone = document.getElementById(id);
   if(!zone || zone.clientHeight === 0 || zone.clientWidth === 0) return;
 
-  // Mantiene costanti gli spazi verticali: era la loro espansione automatica
-  // a poter spingere l'ultima riga oltre la cornice.
+  // Prima preserviamo la dimensione dei caratteri e recuperiamo spazio
+  // riducendo soltanto interlinea, distanze e padding delle righe.
+  zone.style.setProperty('--zs', 1);
   zone.style.setProperty('--zg', 1);
 
-  // Cerca la dimensione più grande che entra realmente sia in larghezza
-  // sia in altezza nella zona utile del banner.
-  let low = 0.12;
-  let high = 2.5;
-  let best = low;
+  const fitsHeight = () => zone.scrollHeight <= zone.clientHeight + 1;
+  let gapLow = 0.12;
+  let gapHigh = 1;
+  let bestGap = 1;
 
-  for(let i = 0; i < 24; i++){
-    const mid = (low + high) / 2;
-    zone.style.setProperty('--zs', mid);
-    const fits = zone.scrollHeight <= zone.clientHeight + 1 &&
-                 zone.scrollWidth <= zone.clientWidth + 1;
-    if(fits){
-      best = mid;
-      low = mid;
+  if(!fitsHeight()){
+    zone.style.setProperty('--zg', gapLow);
+    if(fitsHeight()){
+      for(let i = 0; i < 22; i++){
+        const mid = (gapLow + gapHigh) / 2;
+        zone.style.setProperty('--zg', mid);
+        if(fitsHeight()){
+          bestGap = mid;
+          gapLow = mid;
+        }else{
+          gapHigh = mid;
+        }
+      }
     }else{
-      high = mid;
+      bestGap = 0.12;
+    }
+  }
+  zone.style.setProperty('--zg', bestGap);
+
+  // Solo dopo aver compattato gli spazi, se serve, riduciamo i caratteri.
+  // La ricerca considera insieme larghezza e altezza per evitare tagli.
+  const fits = () => zone.scrollHeight <= zone.clientHeight + 1 &&
+                     zone.scrollWidth <= zone.clientWidth + 1;
+  let low = 0.12;
+  let high = 1;
+  let best = 1;
+
+  if(!fits()){
+    zone.style.setProperty('--zs', low);
+    if(fits()){
+      for(let i = 0; i < 24; i++){
+        const mid = (low + high) / 2;
+        zone.style.setProperty('--zs', mid);
+        if(fits()){
+          best = mid;
+          low = mid;
+        }else{
+          high = mid;
+        }
+      }
+    }else{
+      best = 0.12; // ultima risorsa per evitare che le righe escano dalla cornice
     }
   }
 
