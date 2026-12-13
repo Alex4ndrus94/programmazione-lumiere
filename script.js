@@ -692,13 +692,13 @@ function renderBannerSheet(){
   ROOMS.forEach(room=>{
     (data[room.id]||[]).forEach(s=>{
       if(!s.film) return;
-      // Solo "Sezione promo" crea una fascia divisoria.
-      // Le date e le vecchie validità, compreso "FINO AL", restano associate al singolo film.
+      // Le date creano una fascia di validità nella programmazione ordinaria.
+      // Le sezioni promo restano indipendenti e mantengono la propria intestazione.
       const sezione = (s.sezionePromo||'').trim();
       const dateLabel = formatDateRangeLabel(s) || (s.validita||'').trim();
       const key = (s.film.trim().toLowerCase())+'|'+((s.versione||'').trim().toLowerCase())+'|'+sezione.toLowerCase()+'|'+dateLabel.toLowerCase();
       if(!filmMap.has(key)){
-        filmMap.set(key, {film:s.film.trim(), versione:(s.versione||'').trim(), sezionePromo:sezione, dateLabel, times:new Set(), rooms:new Set()});
+        filmMap.set(key, {film:s.film.trim(), versione:(s.versione||'').trim(), sezionePromo:sezione, dateLabel:sezione ? '' : dateLabel, times:new Set(), rooms:new Set()});
       }
       const entry = filmMap.get(key);
       entry.rooms.add(room.name);
@@ -724,6 +724,19 @@ function renderBannerSheet(){
   }
   let entries = Array.from(filmMap.values()).sort(compareFilmEntriesByStartTime);
   const normali = entries.filter(e=>!e.sezionePromo);
+  // Ogni periodo compilato crea una fascia divisoria nella programmazione ordinaria.
+  const validityGroups = new Map();
+  normali.forEach(entry=>{
+    const label = (entry.dateLabel||'').trim();
+    const key = label || '__senza_validita__';
+    if(!validityGroups.has(key)) validityGroups.set(key, []);
+    validityGroups.get(key).push(entry);
+  });
+  const programmingBlocks = Array.from(validityGroups.entries()).map(([label, groupEntries])=>({
+    label: label === '__senza_validita__' ? '' : label,
+    entries: groupEntries,
+    first: groupEntries[0]
+  })).sort((a,b)=>compareFilmEntriesByStartTime(a.first,b.first));
 
   // Raggruppa per il testo ESATTO scritto in "Sezione promo": ogni nome diverso
   // ottiene la propria barra con la propria etichetta, invece di finire tutto
@@ -744,16 +757,19 @@ function renderBannerSheet(){
     const roomsCell = showSala ? `<div class="zf-cell zf-room-cell">${Array.from(entry.rooms).map(name=>`<span class="zf-room-neon" style="--room-neon:${roomColorByName(name)};--room-ink:${darkenRoomColor(roomColorByName(name))}">${escHtml(name)}</span>`).join('<span class="zf-room-separator">/</span>')}</div>` : '';
     const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm(entry)}</span></div>` : '';
     const rowClass = `zone-row${showSala ? ' with-sala' : ''}${showPrezzo ? ' with-price' : ''}`;
-    const dateTag = entry.dateLabel ? `<span class="prevendite-data">${escHtml(entry.dateLabel)}</span> ` : '';
     return `<div class="${rowClass}">
       ${roomsCell}
-      <div class="zf-cell"><span class="zf-title">${dateTag}${escHtml(entry.film)}${versionTag}</span></div>
+      <div class="zf-cell"><span class="zf-title">${escHtml(entry.film)}${versionTag}</span></div>
       <div class="zf-cell"><span class="zf-times">${escHtml(sortedTimes)}</span></div>
       ${priceCell}
     </div>`;
   }
 
-  let contentHTML = normali.map(rowHTML).join('');
+  let contentHTML = '';
+  programmingBlocks.forEach(block=>{
+    if(block.label) contentHTML += `<div class="promo-section-bar">★ ${escHtml(block.label.toUpperCase())} ★</div>`;
+    contentHTML += block.entries.map(rowHTML).join('');
+  });
 
   promoGroups.forEach((groupEntries, sezioneName)=>{
     contentHTML += `<div class="promo-section-bar">★ ${escHtml(sezioneName.toUpperCase())} ★</div>` + groupEntries.map(rowHTML).join('');
