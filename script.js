@@ -692,10 +692,10 @@ function renderBannerSheet(){
   ROOMS.forEach(room=>{
     (data[room.id]||[]).forEach(s=>{
       if(!s.film) return;
-      // Le date sono un'etichetta accanto al titolo, non una sezione promozionale.
-      // Le vecchie validità testuali restano come fallback per i dati già presenti.
-      const sezione = (s.sezionePromo||'').trim() || (!s.dataInizio && !s.dataFine ? (s.validita||'').trim() : '');
-      const dateLabel = formatDateRangeLabel(s);
+      // Solo "Sezione promo" crea una fascia divisoria.
+      // Le date e le vecchie validità, compreso "FINO AL", restano associate al singolo film.
+      const sezione = (s.sezionePromo||'').trim();
+      const dateLabel = formatDateRangeLabel(s) || (s.validita||'').trim();
       const key = (s.film.trim().toLowerCase())+'|'+((s.versione||'').trim().toLowerCase())+'|'+sezione.toLowerCase()+'|'+dateLabel.toLowerCase();
       if(!filmMap.has(key)){
         filmMap.set(key, {film:s.film.trim(), versione:(s.versione||'').trim(), sezionePromo:sezione, dateLabel, times:new Set(), rooms:new Set()});
