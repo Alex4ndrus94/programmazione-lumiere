@@ -770,18 +770,17 @@ function renderBannerSheet(){
     </div>`;
   }
 
-  let programmingHTML = '';
-  let upcomingHTML = '';
+  let contentHTML = '';
   // Prima renderizza sempre i film privi di validità, senza fascia divisoria.
-  programmingHTML += entriesWithoutValidity.map(rowHTML).join('');
+  contentHTML += entriesWithoutValidity.map(rowHTML).join('');
   // Poi renderizza i gruppi con date, ciascuno preceduto dalla propria fascia.
   programmingBlocks.forEach(block=>{
-    programmingHTML += `<div class="promo-section-bar">★ ${escHtml(block.label.toUpperCase())} ★</div>`;
-    programmingHTML += block.entries.map(rowHTML).join('');
+    contentHTML += `<div class="promo-section-bar">★ ${escHtml(block.label.toUpperCase())} ★</div>`;
+    contentHTML += block.entries.map(rowHTML).join('');
   });
 
   promoGroups.forEach((groupEntries, sezioneName)=>{
-    upcomingHTML += `<div class="promo-section-bar">★ ${escHtml(sezioneName.toUpperCase())} ★</div>` + groupEntries.map(rowHTML).join('');
+    contentHTML += `<div class="promo-section-bar">★ ${escHtml(sezioneName.toUpperCase())} ★</div>` + groupEntries.map(rowHTML).join('');
   });
 
   // ---- Sezione PREVENDITE: dalla sala fantasma "prevendita", raggruppata per film ----
@@ -793,7 +792,7 @@ function renderBannerSheet(){
       byFilm.get(s.film).push(s);
     });
     const badgeColors = ['#2E7D32','#1B3A6B','#8B2E2E','#6A3E9E','#B5651D'];
-    upcomingHTML += `<div class="prevendite-bar">★ PREVENDITE ★</div>`;
+    contentHTML += `<div class="prevendite-bar">★ PREVENDITE ★</div>`;
     const dateValue = value => /^\d{4}-\d{2}-\d{2}$/.test(value||'') ? value : '';
     prevenditaScreenings.sort((a,b)=>{
       const startA = dateValue(a.dataInizio) || '9999-12-31';
@@ -808,7 +807,7 @@ function renderBannerSheet(){
       if(!sortedByFilm.has(s.film)) sortedByFilm.set(s.film, []);
       sortedByFilm.get(s.film).push(s);
     });
-    upcomingHTML += Array.from(sortedByFilm.entries()).map(([film, list])=>{
+    contentHTML += Array.from(sortedByFilm.entries()).map(([film, list])=>{
       return list.map((s,i)=>{
         // Nei PROSSIMAMENTE la versione resta un'etichetta testuale colorata.
         // Compare solo se il campo Versione è compilato (es. 3D).
@@ -833,22 +832,10 @@ function renderBannerSheet(){
     }).join('');
   }
 
-  // Quando il banner è affollato, separa la programmazione dalle sezioni promo/prevendita.
-  // In modalità a colonne le righe diventano verticali (titolo sopra, orari sotto):
-  // così la larghezza non costringe a ridurre inutilmente il carattere.
-  const programCount = entriesWithoutValidity.length +
-    programmingBlocks.reduce((sum, block)=>sum + block.entries.length + 1, 0);
-  const upcomingCount = Array.from(promoGroups.values()).reduce((sum, group)=>sum + group.length + 1, 0) +
-    prevenditaScreenings.length + (prevenditaScreenings.length ? 1 : 0);
-  const useColumns = programCount + upcomingCount > 7 && programCount > 0 && upcomingCount > 0;
-  const contentHTML = useColumns
-    ? `<div class="banner-column banner-column-program">${programmingHTML}</div><div class="banner-column banner-column-upcoming">${upcomingHTML}</div>`
-    : programmingHTML + upcomingHTML;
-
   el.innerHTML = `
     <img src="banner-color.png" alt="Cinema Multisala Lumière" class="frame-bg" onerror="this.style.opacity='0';">
     <div class="banner-date-zone"><span>${bannerHeadline()}</span></div>
-    <div class="banner-zone${useColumns ? ' is-split' : ''}" id="banner-zone">${contentHTML}</div>
+    <div class="banner-zone" id="banner-zone">${contentHTML}</div>
   `;
 
   fitZone('banner-zone');
