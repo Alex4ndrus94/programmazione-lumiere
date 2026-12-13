@@ -45,8 +45,9 @@
     border:1px solid var(--line);
     border-radius:12px;
     margin-bottom:14px;
-    overflow:hidden;
+    overflow:visible; /* lascia visibili i calendari che si aprono dentro la scheda */
   }
+  .room-editor > .room-header{border-radius:11px 11px 0 0;}
   .room-header{
     padding:12px 16px;
     font-family:'Bebas Neue';
