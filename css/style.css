@@ -45,8 +45,9 @@
     border:1px solid var(--line);
     border-radius:12px;
     margin-bottom:14px;
-    overflow:hidden;
+    overflow:visible; /* lascia visibili i calendari che si aprono dentro la scheda */
   }
+  .room-editor > .room-header{border-radius:11px 11px 0 0;}
   .room-header{
     padding:12px 16px;
     font-family:'Bebas Neue';
@@ -58,6 +59,7 @@
     align-items:center;
   }
   .screenings{padding:12px 16px;}
+  .date-range-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .screening-row{
     display:grid;
     grid-template-columns:1fr;
@@ -110,6 +112,14 @@
     border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;font-family:'Inter';
   }
   .toggle{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ivory-dim);}
+  .headline-field input{
+    background:#0c0b0a;border:1px solid var(--line);color:var(--ivory);
+    padding:8px 10px;border-radius:7px;font-family:'Inter';font-size:16px;width:190px;text-transform:uppercase;
+  }
+  .btn-headline-auto{
+    background:transparent;border:1px solid var(--line);color:var(--ivory-dim);
+    padding:8px 12px;border-radius:7px;font-size:13px;cursor:pointer;font-family:'Inter';font-weight:600;
+  }
   .preview-wrap{display:flex;justify-content:center;background:#000;padding:24px;border-radius:12px;overflow:auto;}
 
   /* ===================== SHEET (shared) ===================== */
@@ -162,16 +172,17 @@
     display:flex;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;
     padding:2px 6px;gap:calc(4px * var(--fg,1));
   }
-  #sheet-print .print-film-title{font-family:'Inter';font-weight:700;font-size:calc(15px * var(--fz,1));color:#141212;}
+  #sheet-print .print-film-title{font-family:'Inter';font-weight:700;font-size:calc(16px * var(--fz,1));color:#141212;}
   #sheet-print .print-interval-icon{
     width:calc(46px * var(--fz,1));height:calc(30px * var(--fz,1));
     object-fit:contain;flex:0 0 auto;display:block;
   }
-  #sheet-print .print-pill{color:#fff;font-family:'Inter';font-weight:700;font-size:calc(11px * var(--fz,1));padding:2px 7px;border-radius:5px;white-space:nowrap;}
-  #sheet-print .print-icon-badge{width:calc(14px * var(--fz,1));height:calc(14px * var(--fz,1));object-fit:contain;flex-shrink:0;}
+  #sheet-print .print-pill{color:#fff;font-family:'Oswald','Inter',sans-serif;font-weight:600;font-size:calc(16px * var(--fz,1));line-height:1;padding:0.25em 0.6em;border-radius:0.4em;white-space:nowrap;box-sizing:border-box;text-align:center;flex:0 0 auto;}
+  #sheet-print .print-validity{background:#141212;color:#F5F0E6;font-family:'Inter';font-weight:800;font-size:calc(10px * var(--fz,1));line-height:1;padding:0.3em 0.55em;border-radius:0.4em;text-transform:uppercase;letter-spacing:0.02em;white-space:nowrap;box-sizing:border-box;flex:0 0 auto;}
+  #sheet-print .print-icon-badge{width:calc(15px * var(--fz,1));height:auto;flex-shrink:0;}
   #sheet-print .print-price-cell{font-family:'Inter';font-weight:700;font-size:calc(14px * var(--fz,1));color:#141212;}
   #sheet-print .print-abb-cell{display:flex;align-items:center;justify-content:center;}
-  #sheet-print .print-abb-icon{width:60%;height:60%;object-fit:contain;}
+  #sheet-print .print-abb-icon{height:60%;width:auto;}
 
   /* ---- Mobile wallpaper ---- */
   #sheet-mobile{
@@ -181,12 +192,13 @@
     padding:22px 18px;
     overflow:hidden;
   }
-  #sheet-mobile .mobile-safe-top{ flex:0 0 25%; width:100%; }
+  #sheet-mobile .mobile-safe-top{ flex:0 0 10%; width:100%; } /* zona lockscreen / Dynamic Island */
   #sheet-mobile .mobile-safe-bottom{ flex:0 0 7%; width:100%; }
   #sheet-mobile .mobile-content-group{
     flex:1;min-height:0;width:100%;overflow:hidden;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
   }
+  #sheet-mobile .mobile-stack-wrap{ width:100%; flex:0 0 auto; }
   #sheet-mobile .mobile-stack{ width:100%; }
   #sheet-mobile .mobile-room-band{position:relative;width:100%;margin-bottom:4px;}
   #sheet-mobile .mobile-band-img{display:block;width:100%;height:auto;}
@@ -199,7 +211,8 @@
     width:calc(29px * var(--fz,1));height:calc(19px * var(--fz,1));
     object-fit:contain;flex:0 0 auto;display:block;
   }
-  #sheet-mobile .mobile-pill{color:#fff;font-family:'Inter';font-weight:700;font-size:calc(7.5px * var(--fz,1));padding:1.5px 5px;border-radius:4px;white-space:nowrap;}
+  #sheet-mobile .mobile-pill{color:#fff;font-family:'Oswald','Inter',sans-serif;font-weight:600;font-size:calc(10px * var(--fz,1));line-height:1;padding:0.25em 0.6em;border-radius:0.4em;white-space:nowrap;box-sizing:border-box;text-align:center;flex:0 0 auto;}
+  #sheet-mobile .mobile-validity{background:#141212;color:#F5F0E6;font-family:'Inter';font-weight:800;font-size:calc(6.5px * var(--fz,1));line-height:1;padding:0.3em 0.55em;border-radius:0.4em;text-transform:uppercase;letter-spacing:0.02em;white-space:nowrap;box-sizing:border-box;flex:0 0 auto;}
   #sheet-mobile .mobile-icon-badge{width:calc(9.5px * var(--fz,1));height:calc(9.5px * var(--fz,1));object-fit:contain;flex-shrink:0;}
   #sheet-mobile .mobile-price-cell{font-family:'Inter';font-weight:700;font-size:calc(9.5px * var(--fz,1));color:#141212;}
   #sheet-mobile .mobile-abb-cell{display:flex;align-items:center;justify-content:center;}
@@ -213,6 +226,8 @@
     font-family:'Inter';font-weight:800;font-size:18px;letter-spacing:1px;color:#E8622C;
     text-transform:uppercase;text-align:center;
   }
+
+  #panel-banner .preview-wrap{padding:8px;}
 
   /* ---- Public banner: sfondo immagine reale + zona data + zona contenuto ---- */
   #sheet-banner{
@@ -235,23 +250,50 @@
   }
   #sheet-banner .banner-zone{
     position:absolute;overflow:hidden;box-sizing:border-box;z-index:1;
-    left:1.8%;top:28.3%;width:69.3%;height:64.6%;
+    left:30.09%;top:28.37%;width:68.25%;height:64.23%;
     padding:0.4% 1.2%;
     display:flex;flex-direction:column;justify-content:center;gap:calc(4px * var(--zg,1));
   }
   #sheet-banner .banner-zone .zone-row{
     display:grid;align-items:center;column-gap:calc(10px * var(--zs,1));
     padding:calc(4px * var(--zg,1)) 0;border-bottom:1px solid #eee;
-    grid-template-columns:1fr 1fr; /* titolo 50% / orari 50%, senza prezzo */
+    grid-template-columns:48fr 52fr; /* titolo 48% / orari 52% */
   }
   #sheet-banner .banner-zone .zone-row.with-price{
-    grid-template-columns:0.9fr 0.75fr 0.5fr; /* titolo / orari / prezzo, quando i prezzi sono attivi */
+    grid-template-columns:42.4fr 50.8fr 6.8fr; /* titolo / orari / prezzo */
+  }
+  #sheet-banner .banner-zone .zone-row.with-sala{
+    grid-template-columns:12fr 42.2fr 45.8fr; /* sala / titolo / orari */
+  }
+  #sheet-banner .banner-zone .zone-row.with-sala.with-price{
+    grid-template-columns:10fr 38.2fr 45fr 6.8fr; /* sala / titolo / orari / prezzi */
+  }
+  #sheet-banner .banner-zone .zf-room-cell{
+    flex-wrap:wrap;gap:0.12em;align-content:center;
+  }
+  #sheet-banner .banner-zone .zf-room-cell .zf-room-neon{
+    margin:0;font-size:0.86em;
+  }
+  #sheet-banner .banner-zone .zf-room-separator{
+    color:#777;font-family:'Inter';font-size:0.72em;font-weight:700;
   }
   #sheet-banner .banner-zone .zone-row:last-child{border-bottom:none;}
   #sheet-banner .banner-zone .zf-cell{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;}
-  #sheet-banner .banner-zone .zf-title{font-family:'Inter';font-weight:800;font-size:calc(27px * var(--zs,1));color:#141212;text-transform:uppercase;line-height:1.15;}
+  #sheet-banner .banner-zone .zf-title{font-family:'Inter';font-weight:800;font-size:calc(27px * var(--zs,1));color:#141212;text-transform:uppercase;line-height:1.15;white-space:nowrap;}
+  #sheet-banner .banner-zone .zf-icon-badge{
+    display:inline-block;width:0.92em;height:0.92em;object-fit:contain;
+    vertical-align:-0.08em;margin-right:0.22em;flex-shrink:0;
+  }
+  #sheet-banner .banner-zone .zf-room-neon{
+    display:inline-block;vertical-align:0.04em;margin-left:0.12em;
+    font-family:'Bebas Neue','Inter',sans-serif;font-weight:400;
+    font-size:0.92em;letter-spacing:0.045em;line-height:1;
+    color:var(--room-ink,#333);white-space:nowrap;
+    text-shadow:0 0 1px rgba(255,255,255,.95),0 0 2px var(--room-neon),0 0 5px var(--room-neon);
+  }
   #sheet-banner .banner-zone .zf-times{font-family:'Inter';font-weight:800;font-size:calc(27px * var(--zs,1));color:#a11e1e;line-height:1.15;}
-  #sheet-banner .banner-zone .zf-price{font-family:'IBM Plex Mono';font-size:calc(11px * var(--zs,1));color:#777;line-height:1.2;}
+  #sheet-banner .banner-zone .zf-price{font-family:'Inter';font-weight:800;font-size:calc(19px * var(--zs,1));color:#141212;line-height:1.2;white-space:nowrap;}
+  #sheet-banner .banner-zone .zf-euro{height:0.85em;width:auto;vertical-align:-0.08em;margin-right:0.15em;}
   #sheet-banner .banner-zone .promo-section-bar{
     background:#141212;color:#fff;text-align:center;
     font-family:'Inter';font-weight:800;font-size:calc(14px * var(--zs,1));letter-spacing:1px;text-transform:uppercase;
@@ -262,16 +304,14 @@
     font-family:'Inter';font-weight:800;font-size:calc(14px * var(--zs,1));letter-spacing:1px;text-transform:uppercase;
     padding:calc(4px * var(--zg,1)) 0;margin-top:calc(4px * var(--zg,1));
   }
-  #sheet-banner .banner-zone .prevendite-mini-row{
-    display:flex;align-items:center;justify-content:center;gap:calc(8px * var(--zs,1));padding:calc(3px * var(--zg,1)) 0;
+  #sheet-banner .banner-zone .prevendite-badge,
+  #sheet-banner .banner-zone .zf-version-badge{
+    display:inline-block;vertical-align:middle;font-family:'Inter';font-weight:900;font-size:0.55em;color:#fff;
+    padding:0.15em 0.6em;margin-left:0.5em;border:1px solid #fff;border-radius:4px;
+    text-transform:uppercase;line-height:1.2;white-space:nowrap;
+    text-shadow:0 1px 1px #000;box-shadow:0 0 0 1px #650052;
   }
-  #sheet-banner .banner-zone .prevendite-badge{
-    font-family:'Inter';font-weight:800;font-size:calc(14px * var(--zs,1));color:#fff;padding:3px 10px;
-    border-radius:5px;text-transform:uppercase;flex-shrink:0;
-  }
-  #sheet-banner .banner-zone .prevendite-film{font-family:'Inter';font-weight:800;font-size:calc(19px * var(--zs,1));color:#141212;}
-  #sheet-banner .banner-zone .prevendite-data{font-family:'Inter';font-weight:600;font-size:calc(14px * var(--zs,1));color:#8a8a8a;}
-  #sheet-banner .banner-zone .prevendite-times{font-family:'Inter';font-weight:700;font-size:calc(17px * var(--zs,1));color:#a11e1e;}
+  #sheet-banner .banner-zone .prevendite-data{display:inline-block;font-family:'Inter';font-weight:800;font-size:0.55em;color:#fff;background:#4b5563;padding:0.15em 0.55em;border-radius:5px;text-transform:none;white-space:nowrap;vertical-align:middle;}
 
 /* Visibilità intervallo nell'editor */
 .interval-visibility{
@@ -288,3 +328,30 @@
   margin:0;
   accent-color:#E8622C;
 }
+
+/* Calendario grafico per le date PREVENDITA */
+.date-picker{position:relative;}
+.date-picker-trigger{
+  width:100%;text-align:left;background:#0c0b0a;border:1px solid var(--line);
+  color:var(--ivory);padding:10px;border-radius:7px;font:14px 'Inter',sans-serif;
+  cursor:pointer;min-height:40px;
+}
+.date-picker-trigger:focus{outline:2px solid #E8622C;outline-offset:1px;}
+.date-picker-popover{
+  position:absolute;top:calc(100% + 6px);left:0;width:min(290px, calc(100vw - 56px));
+  padding:12px;background:#191715;border:1px solid rgba(245,240,230,.22);
+  border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:30;
+}
+.date-picker-popover[hidden]{display:none;}
+.calendar-head{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;text-align:center;gap:6px;margin-bottom:10px;}
+.calendar-head strong{text-transform:capitalize;font-size:13px;}
+.calendar-head button,.calendar-day,.calendar-clear{
+  border:0;border-radius:6px;background:#292522;color:var(--ivory);cursor:pointer;
+}
+.calendar-head button{height:32px;font-size:22px;}
+.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;}
+.calendar-weekdays{font-size:10px;color:var(--ivory-dim);margin-bottom:5px;}
+.calendar-day{height:32px;font-size:12px;}
+.calendar-day:hover,.calendar-day.selected{background:#E8622C;color:#fff;font-weight:800;}
+.calendar-empty{height:32px;}
+.calendar-clear{width:100%;padding:8px;margin-top:10px;font-size:11px;color:var(--ivory-dim);}
