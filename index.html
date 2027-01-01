@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Programmazione — Editor</title>
 <link rel="apple-touch-icon" href="assets/branding/app-icon-180.png">
-<link rel="icon" type="image/png" href="assets/branding/app-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/branding/app-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Programmazione Lumière">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=IBM+Plex+Mono:wght@500;600&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <link rel="stylesheet" href="css/style.css">
@@ -52,6 +52,10 @@
   <div class="toolbar">
     <label class="toggle"><input type="checkbox" id="toggle-sala"> Mostra sala</label>
     <label class="toggle"><input type="checkbox" id="toggle-prezzo"> Mostra prezzi</label>
+    <label class="toggle headline-field">Titolo
+      <input type="text" id="banner-headline" maxlength="40" autocomplete="off" autocapitalize="characters" enterkeyhint="done">
+    </label>
+    <button type="button" class="btn-headline-auto" id="banner-headline-auto">Automatico</button>
     <button class="btn-export" onclick="exportPDFBanner()">Scarica PDF (A4 orizzontale)</button>
     <button class="btn-export" onclick="exportPNG('sheet-banner','banner-pubblico-monitor','jpeg')">Scarica JPEG (per monitor)</button>
   </div>
